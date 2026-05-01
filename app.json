@@ -1,0 +1,29 @@
+{
+  "expo": {
+    "name": "Cyna",
+    "slug": "cyna-mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "cyna",
+    "userInterfaceStyle": "dark",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.cyna.mobile"
+    },
+    "android": {
+      "package": "com.cyna.mobile"
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "static"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-asset"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
