@@ -1,6 +1,11 @@
 import React, { createContext, useContext, useState } from 'react';
-import { CartItem } from '@/types/commande';
 import { Produit } from '@/types/produit';
+
+export interface CartItem {
+  produit: Produit;
+  quantite: number;
+  periodicite: 'mensuel' | 'annuel';
+}
 
 interface CartContextValue {
   items: CartItem[];
@@ -38,31 +43,24 @@ export const CartProvider = ({ children }: { children: React.ReactNode }) => {
   };
 
   const updateQuantite = (produitId: number, quantite: number) => {
-    if (quantite <= 0) {
-      removeItem(produitId);
-      return;
-    }
-    setItems((prev) =>
-      prev.map((i) => (i.produit.id === produitId ? { ...i, quantite } : i))
-    );
+    if (quantite <= 0) { removeItem(produitId); return; }
+    setItems((prev) => prev.map((i) => (i.produit.id === produitId ? { ...i, quantite } : i)));
   };
 
   const clearCart = () => setItems([]);
 
-  const total = items.reduce((sum, item) => {
-    const prix =
-      item.periodicite === 'mensuel'
-        ? item.produit.prixMensuel
-        : item.produit.prixAnnuel;
-    return sum + prix * item.quantite;
-  }, 0);
+  const getPrix = (item: CartItem) => {
+    const base = item.periodicite === 'mensuel'
+      ? parseFloat(item.produit.prix)
+      : parseFloat(item.produit.prixAnnuel ?? item.produit.prix) / 12;
+    return base * item.quantite;
+  };
 
+  const total = items.reduce((sum, item) => sum + getPrix(item), 0);
   const count = items.reduce((sum, item) => sum + item.quantite, 0);
 
   return (
-    <CartContext.Provider
-      value={{ items, addItem, removeItem, updateQuantite, clearCart, total, count }}
-    >
+    <CartContext.Provider value={{ items, addItem, removeItem, updateQuantite, clearCart, total, count }}>
       {children}
     </CartContext.Provider>
   );

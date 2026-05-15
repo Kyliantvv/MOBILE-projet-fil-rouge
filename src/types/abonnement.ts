@@ -1,11 +1,9 @@
-import { Produit } from './produit';
-
 export interface Abonnement {
   id: number;
-  produit: Produit;
-  dateDebut: string;
-  dateFin?: string;
-  statut: 'actif' | 'suspendu' | 'resilie';
-  periodicite: 'mensuel' | 'annuel';
-  prixPaye: number;
+  produit: string;
+  date_debut: string;
+  date_fin?: string;
+  statut: 'ACTIVE' | 'PENDING' | 'CANCELLED' | 'EXPIRED';
+  createdAt: string;
+  user: { nom: string; email: string };
 }

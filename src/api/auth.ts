@@ -2,7 +2,7 @@ import client from './client';
 import { AuthResponse, LoginPayload, RegisterPayload, Utilisateur } from '@/types/user';
 
 export const login = async (payload: LoginPayload): Promise<AuthResponse> => {
-  const { data } = await client.post<AuthResponse>('/login_check', payload);
+  const { data } = await client.post<AuthResponse>('/mobile/login_check', payload);
   return data;
 };
 

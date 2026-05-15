@@ -49,7 +49,9 @@ export default function CheckoutScreen() {
               <Text style={styles.lineNom}>{item.produit.nom}</Text>
               <Text style={styles.linePrix}>
                 {formatPrice(
-                  (item.periodicite === 'mensuel' ? item.produit.prixMensuel : item.produit.prixAnnuel) * item.quantite
+                  (item.periodicite === 'mensuel'
+                    ? parseFloat(item.produit.prix)
+                    : parseFloat(item.produit.prixAnnuel ?? item.produit.prix) / 12) * item.quantite
                 )}
               </Text>
             </View>

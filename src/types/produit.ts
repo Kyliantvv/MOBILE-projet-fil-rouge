@@ -4,10 +4,10 @@ export interface Produit {
   id: number;
   nom: string;
   description: string;
-  prixMensuel: number;
-  prixAnnuel: number;
+  prix: string;
+  prixAnnuel?: string;
+  produit_img?: string;
+  isSubscription: boolean;
+  descriptionDetaillee?: string;
   categorie?: Categorie;
-  image?: string;
-  caracteristiques?: string[];
-  isActive: boolean;
 }
