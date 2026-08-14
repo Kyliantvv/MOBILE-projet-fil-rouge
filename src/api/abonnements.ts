@@ -4,5 +4,5 @@ import { HydraCollection } from '@/types/api';
 
 export const getAbonnements = async (): Promise<Abonnement[]> => {
   const { data } = await client.get<HydraCollection<Abonnement>>('/abonnements');
-  return data['hydra:member'];
+  return data?.['hydra:member'] ?? [];
 };

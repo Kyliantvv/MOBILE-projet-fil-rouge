@@ -7,13 +7,16 @@ import { Abonnement } from '@/types/abonnement';
 import { Colors } from '@/constants/colors';
 
 const STATUS_CONFIG: Record<string, { label: string; color: string; bg: string }> = {
-  ACTIVE:    { label: 'Actif',    color: Colors.success,  bg: Colors.success  + '22' },
-  PENDING:   { label: 'En attente', color: Colors.warning, bg: Colors.warning  + '22' },
-  CANCELLED: { label: 'Annulé',  color: Colors.error,    bg: Colors.error    + '22' },
-  EXPIRED:   { label: 'Expiré',  color: Colors.textMuted, bg: Colors.textMuted + '22' },
+  actif:      { label: 'Actif',      color: Colors.success,   bg: Colors.success   + '22' },
+  en_attente: { label: 'En attente', color: Colors.warning,   bg: Colors.warning   + '22' },
+  annule:     { label: 'Annulé',     color: Colors.error,     bg: Colors.error     + '22' },
+  expire:     { label: 'Expiré',     color: Colors.textMuted, bg: Colors.textMuted + '22' },
 };
 
-function parseDate(isoString: string): string {
+const FALLBACK_STATUS = { label: 'Inconnu', color: Colors.textMuted, bg: Colors.textMuted + '22' };
+
+function parseDate(isoString?: string | null): string {
+  if (!isoString) return '—';
   try {
     // Remove timezone offset to avoid iOS JSC parsing issues
     const clean = isoString.replace(/([+-]\d{2}:\d{2}|Z)$/, '');
@@ -25,8 +28,10 @@ function parseDate(isoString: string): string {
   }
 }
 
-function getProduitId(iri: string): string {
-  return iri.split('/').pop() ?? '?';
+function getProduitLabel(produit: Abonnement['produit']): string {
+  if (!produit) return 'Service inconnu';
+  if (typeof produit === 'string') return `Service #${produit.split('/').pop() ?? '?'}`;
+  return produit.nom ?? `Service #${produit.id ?? '?'}`;
 }
 
 export default function AbonnementsScreen() {
@@ -71,12 +76,12 @@ export default function AbonnementsScreen() {
           contentContainerStyle={styles.list}
           showsVerticalScrollIndicator={false}
           renderItem={({ item }) => {
-            const status = STATUS_CONFIG[item.statut] ?? STATUS_CONFIG.EXPIRED;
+            const status = STATUS_CONFIG[(item.statut ?? '').toLowerCase()] ?? FALLBACK_STATUS;
             return (
               <View style={styles.card}>
                 <View style={styles.cardHeader}>
                   <View style={styles.cardTitleRow}>
-                    <Text style={styles.produitId}>Service #{getProduitId(item.produit)}</Text>
+                    <Text style={styles.produitId} numberOfLines={1}>{getProduitLabel(item.produit)}</Text>
                     <View style={[styles.statusBadge, { backgroundColor: status.bg }]}>
                       <Text style={[styles.statusText, { color: status.color }]}>{status.label}</Text>
                     </View>
@@ -139,7 +144,7 @@ const styles = StyleSheet.create({
     borderBottomColor: Colors.border,
   },
   cardTitleRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  produitId: { color: Colors.text, fontWeight: '700', fontSize: 15 },
+  produitId: { color: Colors.text, fontWeight: '700', fontSize: 15, flex: 1, marginRight: 8 },
   statusBadge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 20 },
   statusText: { fontSize: 12, fontWeight: '700' },
   cardBody: { padding: 16, gap: 10 },
