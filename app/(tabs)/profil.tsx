@@ -30,10 +30,10 @@ export default function ProfilScreen() {
 
   const MENU_ITEMS = [
     { label: 'Mes abonnements', icon: '🔄', onPress: () => router.push('/abonnements') },
-    { label: 'Mes commandes', icon: '📦', onPress: () => {} },
-    { label: 'Moyens de paiement', icon: '💳', onPress: () => {} },
+    { label: 'Mes commandes', icon: '📦', onPress: () => router.push('/commandes') },
+    { label: 'Mes adresses', icon: '📍', onPress: () => router.push('/adresses') },
     { label: 'Modifier mon profil', icon: '✏️', onPress: () => router.push('/edit-profil') },
-    { label: 'Changer mon mot de passe', icon: '🔐', onPress: () => {} },
+    { label: 'Changer mon mot de passe', icon: '🔐', onPress: () => router.push('/change-password') },
   ];
 
   return (
