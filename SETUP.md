@@ -1,15 +1,22 @@
 # Cyna Mobile — Guide de démarrage
 
-## 1. Cloner le projet
+## 1. Cloner les projets
+
+Les trois dépôts doivent être clonés **côte à côte**, dans les dossiers `backend`,
+`frontend` et `mobile` : le `docker-compose.yml` du backend construit le frontend
+via le chemin relatif `../frontend/app`.
 
 ```bash
-git clone https://github.com/Kyliantvv/MOBILE-projet-fil-rouge
-cd MOBILE-projet-fil-rouge/mobile
+mkdir projet-fil-rouge && cd projet-fil-rouge
+git clone https://github.com/Kyliantvv/Back-projet-fil-rouge   backend
+git clone https://github.com/Kyliantvv/Front-projet-fil-rouge  frontend
+git clone https://github.com/Kyliantvv/MOBILE-projet-fil-rouge mobile
 ```
 
 ## 2. Installer les dépendances
 
 ```bash
+cd mobile
 npm install
 ```
 
@@ -17,10 +24,19 @@ npm install
 
 ```bash
 cd ../backend
-docker compose up
+docker compose up -d --build
 ```
 
 Attends de voir `apache2-foreground` dans les logs avant de continuer.
+
+Puis crée le schéma de base et charge le catalogue (à faire une seule fois) :
+
+```bash
+docker compose exec backend php bin/console doctrine:migrations:migrate --no-interaction
+docker compose exec -T database mysql -uapp -papp app < import_catalogue.sql
+```
+
+Vérifie que l'API répond : http://localhost:8000/api
 
 ---
 
