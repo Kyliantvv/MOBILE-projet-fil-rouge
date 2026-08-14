@@ -1,11 +1,9 @@
 import React, { createContext, useContext, useState } from 'react';
 import { Produit } from '@/types/produit';
+import { CartItem } from '@/types/commande';
+import { getLineTotal } from '@/utils/pricing';
 
-export interface CartItem {
-  produit: Produit;
-  quantite: number;
-  periodicite: 'mensuel' | 'annuel';
-}
+export type { CartItem };
 
 interface CartContextValue {
   items: CartItem[];
@@ -49,14 +47,7 @@ export const CartProvider = ({ children }: { children: React.ReactNode }) => {
 
   const clearCart = () => setItems([]);
 
-  const getPrix = (item: CartItem) => {
-    const base = item.periodicite === 'mensuel'
-      ? parseFloat(item.produit.prix)
-      : parseFloat(item.produit.prixAnnuel ?? item.produit.prix) / 12;
-    return base * item.quantite;
-  };
-
-  const total = items.reduce((sum, item) => sum + getPrix(item), 0);
+  const total = items.reduce((sum, item) => sum + getLineTotal(item), 0);
   const count = items.reduce((sum, item) => sum + item.quantite, 0);
 
   return (

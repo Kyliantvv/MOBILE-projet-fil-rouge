@@ -16,13 +16,14 @@ export interface Commande {
   lignesCommande: LigneCommande[];
 }
 
+/** Correspond au groupe de dénormalisation `order:write` cote API Platform. */
 export interface CommandePayload {
-  lignes: {
+  adresse: string;
+  ligneCommandes: {
     produit: string;
     quantite: number;
-    periodicite: 'mensuel' | 'annuel';
+    isAnnual: boolean;
   }[];
-  moyenPaiement?: string;
 }
 
 export interface CartItem {

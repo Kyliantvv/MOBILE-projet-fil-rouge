@@ -3,9 +3,10 @@ import { FlatList, StyleSheet, Text, TouchableOpacity, View } from 'react-native
 import { useRouter } from 'expo-router';
 import { SafeView } from '@/components/layout/SafeView';
 import { Button } from '@/components/ui/Button';
-import { useCart, CartItem } from '@/contexts/CartContext';
+import { useCart } from '@/contexts/CartContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { Colors } from '@/constants/colors';
+import { getLineTotal } from '@/utils/pricing';
 
 export default function PanierScreen() {
   const { items, removeItem, updateQuantite, total, clearCart } = useCart();
@@ -18,13 +19,6 @@ export default function PanierScreen() {
       return;
     }
     router.push('/checkout');
-  };
-
-  const getItemPrix = (item: CartItem) => {
-    const base = item.periodicite === 'mensuel'
-      ? parseFloat(item.produit.prix)
-      : parseFloat(item.produit.prixAnnuel ?? item.produit.prix) / 12;
-    return base * item.quantite;
   };
 
   if (items.length === 0) {
@@ -82,7 +76,10 @@ export default function PanierScreen() {
                   <Text style={styles.qtyBtnText}>+</Text>
                 </TouchableOpacity>
               </View>
-              <Text style={styles.itemPrix}>{getItemPrix(item).toFixed(2).replace('.', ',')}€</Text>
+              <Text style={styles.itemPrix}>
+                {getLineTotal(item).toFixed(2).replace('.', ',')}€
+                <Text style={styles.itemPrixUnit}>{item.periodicite === 'mensuel' ? '/mois' : '/an'}</Text>
+              </Text>
             </View>
           </View>
         )}
@@ -90,7 +87,7 @@ export default function PanierScreen() {
           <View style={styles.summaryBox}>
             <View style={styles.summaryRow}>
               <Text style={styles.summaryLabel}>{items.length} service{items.length > 1 ? 's' : ''}</Text>
-              <Text style={styles.summaryValue}>{total.toFixed(2).replace('.', ',')}€/mois</Text>
+              <Text style={styles.summaryValue}>{total.toFixed(2).replace('.', ',')}€</Text>
             </View>
           </View>
         }
@@ -98,7 +95,7 @@ export default function PanierScreen() {
 
       <View style={styles.footer}>
         <View style={styles.totalRow}>
-          <Text style={styles.totalLabel}>Total mensuel</Text>
+          <Text style={styles.totalLabel}>Total à payer</Text>
           <Text style={styles.totalValue}>{total.toFixed(2).replace('.', ',')}€</Text>
         </View>
         <Button label="Passer commande" onPress={handleCheckout} />
@@ -163,6 +160,7 @@ const styles = StyleSheet.create({
   qtyBtnText: { color: Colors.primary, fontSize: 20, fontWeight: '700' },
   qty: { color: Colors.text, fontWeight: '700', fontSize: 16, minWidth: 28, textAlign: 'center' },
   itemPrix: { color: Colors.primary, fontWeight: '800', fontSize: 18 },
+  itemPrixUnit: { color: Colors.textMuted, fontWeight: '500', fontSize: 12 },
   summaryBox: {
     backgroundColor: Colors.surface,
     borderRadius: 12,
